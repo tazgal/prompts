@@ -167,6 +167,8 @@ with tab3:
             st.subheader("📉 Area chart")
             st.area_chart(chart_df, height=400)
 
+        st.barchart(chart_df,height=400)
+        
         # Altair (προαιρετικό) — με τον πρώτο δείκτη
         st.subheader("📊 Altair (διαδραστικό)")
         st.altair_chart(
