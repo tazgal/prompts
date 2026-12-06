@@ -12,8 +12,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-st.link_button("Deepseek","https://chat.deepseek.com")
-st.link_button("ChatGPT","https://chatgpt.com")
+
 
 col1, col2, col3 = st.columns([1,2,2])
 
@@ -61,7 +60,8 @@ with col1:
         text2 = st.text_area("Reportage",value=prompt2,key="area_meiosi2")
         st_copy_button(text2,key="copy2")
         
-        
+    st.link_button("Deepseek","https://chat.deepseek.com")
+    st.link_button("ChatGPT","https://chatgpt.com")    
 
 
 with col2: 
