@@ -394,11 +394,9 @@ with tab4:
 
 with tab5: 
     
+        st.title("Δημιουργία Διαγράμματος από Ακμές")
     
-    st.title("Δημιουργία Διαγράμματος από Ακμές")
-    
-    # Προεπιλεγμένες ακμές (μπορείς να τις αλλάξεις)
-    default_edges = """run -> intr
+        default_edges = """run -> intr
     intr -> runbl
     runbl -> run
     run -> kernel
@@ -412,23 +410,39 @@ with tab5:
     new -> runmem
     sleep -> runmem"""
     
-    # Text area για τις ακμές
-    edges_text = st.text_area(
-        "Γράψε τις ακμές (μία ανά γραμμή, μορφή: A -> B):",
-        value=default_edges,
-        height=300,
-        key="edges_input"
-    )
-
-    rankdir = st.radio("Κατεύθυνση", ["LR", "TB", "RL", "BT"], horizontal=True)
-    node_shape = st.selectbox("Σχήμα κόμβων", ["box", "circle", "ellipse", "diamond", "plaintext"])
-    node_color = st.color_picker("Χρώμα κόμβων", "#c6dbef")
+        edges_text = st.text_area(
+            "Γράψε τις ακμές (μία ανά γραμμή, μορφή: A -> B):",
+            value=default_edges,
+            height=300,
+            key="edges_input"
+        )
     
-    # Κουμπί για δημιουργία
-    if st.button("Δημιούργησε Διάγραμμα"):
-        # Δημιουργία graphviz object
+        # Επιλογές μορφοποίησης
+        rankdir = st.radio(
+            "Κατεύθυνση",
+            ["LR", "TB", "RL", "BT"],
+            horizontal=True,
+            key="rankdir_choice"
+        )
+    
+        node_shape = st.selectbox(
+            "Σχήμα κόμβων",
+            ["box", "circle", "ellipse", "diamond", "plaintext"],
+            key="node_shape_choice"
+        )
+    
+        node_color = st.color_picker(
+            "Χρώμα κόμβων",
+            "#c6dbef",
+            key="node_color_choice"
+        )
+    
+        # Δημιουργία graphviz object — ΧΩΡΙΣ κουμπί, live update
         graph = graphviz.Digraph()
-        graph.attr(rankdir="LR")  # Προαιρετικό: κατεύθυνση αριστερά-δεξιά
+    
+        # Εφαρμογή των επιλογών του χρήστη
+        graph.attr(rankdir=rankdir)
+        graph.attr("node", shape=node_shape, style="filled", fillcolor=node_color)
     
         # Ανάλυση γραμμών
         for line in edges_text.strip().split("\n"):
