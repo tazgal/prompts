@@ -41,6 +41,22 @@ def simple_line_chart(df, date_col, y_col, height=400):
     return chart
 
 
+def multi_line_chart(df, date_col, metrics, height=400):
+    # Melt σε long format
+    melted = df.reset_index().melt(
+        id_vars=date_col,
+        value_vars=metrics,
+        var_name="Μέγεθος",
+        value_name="Τιμή"
+    )
+    chart = alt.Chart(melted).mark_line(point=True).encode(
+        x=alt.X(f"{date_col}:N", title=date_col),
+        y=alt.Y("Τιμή:Q", title="Τιμή"),
+        color=alt.Color("Μέγεθος:N", title="Μέγεθος"),
+        tooltip=[date_col, "Μέγεθος", "Τιμή"]
+    ).properties(height=height)
+    return chart
+
 tab1, tab2, tab3 = st.tabs(["prompts", "other apps", "test"])
 
 # ==================== TAB 1 ====================
@@ -155,5 +171,9 @@ with tab3:
         st.subheader("📊 Altair (διαδραστικό)")
         st.altair_chart(
             simple_line_chart(chart_df, date_col, selected_metrics[0]),
+            use_container_width=True
+        )
+        st.altair_chart(
+            multi_line_chart(chart_df, date_col, selected_metrics),
             use_container_width=True
         )
