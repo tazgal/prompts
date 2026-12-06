@@ -83,7 +83,7 @@ with tab1:
 
 with tab2:
     st.header("Στο παρακάτω λίνκ για διάβασμα νέων")
-    st.link_button("https://readpnews.streamlit.app/")
+    st.link_button("Άνοιγμα εφαρμογής", "https://readpnews.streamlit.app/")
 
 
 
