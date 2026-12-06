@@ -12,7 +12,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-tab1, tab2 = st.tabs(["prompts","alla"])
+tab1, tab2 = st.tabs(["prompts","parallel news"])
 
 with tab1:
 
@@ -82,7 +82,8 @@ with tab1:
         st.caption(f"Αριθμός λέξεων: {word_count_teliko}")
 
 with tab2:
-    st.text("under construction")
+    st.header("Στο παρακάτω λίνκ για διάβασμα νέων")
+    st.link_button("https://readpnews.streamlit.app/")
 
 
 
