@@ -204,8 +204,7 @@ with tab1:
             text5 = st.text_area("Economy στοιχεία", value=prompt5, key="area_meiosi5")
             st_copy_button(text5,key = "copy5")
 
-        with 
-
+        
         st.link_button("Deepseek", "https://chat.deepseek.com")
         st.link_button("ChatGPT", "https://chatgpt.com")
 
