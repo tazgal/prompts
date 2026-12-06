@@ -504,7 +504,7 @@ with tab6:
         ).add_to(m)
 
     # --- Εμφάνιση χάρτη και λήψη δεδομένων ---
-    map_data = st_folium(m, use_container_width=True, height=800, key="map")
+    map_data = st_folium(m, width=1000, height=500, key="map")
 
     # --- Έλεγχος για νέο κλικ ---
     if map_data.get("last_clicked"):
