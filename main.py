@@ -163,4 +163,8 @@ else:
         # ============ Bar Chart (προαιρετικό) ============
         st.subheader("📊 Σύγκριση μεγεθών")
         st.bar_chart(chart_df, height=400)
+        st.line_chart(chart_df, height=400)        # γραμμές
+        st.area_chart(chart_df, height=400)        # περιοχή (γεμάτο κάτω από τη γραμμή)
+        st.scatter_chart(chart_df, height=400)
+        st.altair_chart(chart_df, height=400)
 
