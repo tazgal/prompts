@@ -19,7 +19,6 @@ st.markdown("""
 
 
 # ============ Συνάρτηση φόρτωσης ============
-@st.cache_data(ttl=300)
 def load_public_sheet(url: str) -> pd.DataFrame:
     match = re.search(r"/spreadsheets/d/([a-zA-Z0-9-_]+)", url)
     if not match:
