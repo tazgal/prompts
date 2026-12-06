@@ -82,7 +82,7 @@ with tab1:
         st.caption(f"Αριθμός λέξεων: {word_count_teliko}")
 
 with tab2:
-    st.text("under construction"
+    st.text("under construction")
 
 
 
