@@ -1,6 +1,7 @@
 import streamlit as st
 from st_copy_button import st_copy_button
 import pandas as pd 
+import numpy as np 
 
 st.set_page_config(layout="wide")
 st.markdown("""
@@ -88,10 +89,7 @@ with tab2:
 
 
 with tab3:
-    df = pd.DataFrame({
-  'first column': [1, 2, 3, 4],
-  'second column': [10, 20, 30, 40]
-    })
-    
-    df
+    dataframe1 = np.random.randn(10, 20)
+    st.dataframe(dataframe1)
+
 
