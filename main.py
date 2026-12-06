@@ -4,6 +4,10 @@ import pandas as pd
 import numpy as np
 import re
 import altair as alt
+from collections import Counter
+from nltk.text import Text
+from nltk.tokenize import word_tokenize
+from sklearn.feature_extraction.text import CountVectorizer
 
 st.set_page_config(layout="wide")
 
@@ -16,6 +20,81 @@ st.markdown("""
 }
 </style>
 """, unsafe_allow_html=True)
+
+
+
+
+# --- Φόρτωση μοντέλου spaCy (μία φορά) ---
+@st.cache_resource
+def load_spacy_model():
+    # Χρησιμοποίησε το μεσαίο μοντέλο για καλύτερα αποτελέσματα.
+    # Αν δεν το έχεις: python -m spacy download el_core_news_md (για ελληνικά) ή en_core_web_md (για αγγλικά)
+    try:
+        return spacy.load("el_core_news_md") # ή "en_core_web_md"
+    except OSError:
+        st.error("Λείπει το μοντέλο spaCy. Τρέξε: python -m spacy download el_core_news_md")
+        return None
+
+nlp = load_spacy_model()
+
+# --- Βοηθητικές Συναρτήσεις ---
+
+def get_sentences(text):
+    """Επιστρέφει λίστα προτάσεων (απλός διαχωρισμός)."""
+    return [s.strip() for s in re.split(r'[.!?]+', text) if s.strip()]
+
+def analyze_entities(text):
+    """Επιστρέφει πρόσωπα, οργανισμούς, ημερομηνίες."""
+    if not nlp: return {}
+    doc = nlp(text)
+    entities = {"PERSON": [], "ORG": [], "DATE": [], "GPE": []}
+    for ent in doc.ents:
+        if ent.label_ in entities:
+            entities[ent.label_].append(ent.text)
+    # Αφαίρεση διπλότυπων
+    return {k: list(set(v)) for k, v in entities.items() if v}
+
+def analyze_similarity(text1, text2):
+    """Υπολογισμός ομοιότητας με spaCy vectors."""
+    if not nlp: return None
+    doc1 = nlp(text1)
+    doc2 = nlp(text2)
+    return doc1.similarity(doc2)
+
+def get_concordance(text, word, width=80):
+    """Συμφραστική ανάλυση με NLTK."""
+    tokens = word_tokenize(text)
+    text_obj = Text(tokens)
+    # Το NLTK concordance τυπώνει απευθείας, οπότε το μαζεύουμε σε λίστα
+    import io
+    from contextlib import redirect_stdout
+    f = io.StringIO()
+    with redirect_stdout(f):
+        text_obj.concordance(word, width=width, lines=10) # 10 γραμμές
+    return f.getvalue()
+
+def get_ngrams(text, n=2, top_k=10):
+    """Εξαγωγή n-grams με CountVectorizer."""
+    # Καθαρισμός απλός
+    clean_text = re.sub(r'[^\w\s]', '', text.lower())
+    vectorizer = CountVectorizer(ngram_range=(n, n)).fit([clean_text])
+    bag_of_words = vectorizer.transform([clean_text])
+    sum_words = bag_of_words.sum(axis=0)
+    words_freq = [(word, sum_words[0, idx]) for word, idx in vectorizer.vocabulary_.items()]
+    words_freq = sorted(words_freq, key=lambda x: x[1], reverse=True)
+    return words_freq[:top_k]
+
+def text_statistics(text):
+    """Βασικά στατιστικά."""
+    words = text.split()
+    sentences = get_sentences(text)
+    return {
+        "Λέξεις": len(words),
+        "Μοναδικές λέξεις": len(set(w.lower() for w in words)),
+        "Προτάσεις": len(sentences),
+        "Χαρακτήρες": len(text),
+        "Μέσος όρος λέξεων/πρόταση": round(len(words)/len(sentences), 2) if sentences else 0
+    }
 
 
 # ============ Συνάρτηση φόρτωσης ============
@@ -56,7 +135,7 @@ def multi_line_chart(df, date_col, metrics, height=400):
     ).properties(height=height)
     return chart
 
-tab1, tab2, tab3 = st.tabs(["prompts", "other apps", "test"])
+tab1, tab2, tab3, tab4 = st.tabs(["prompts", "other apps", "NLP", "economy"])
 
 # ==================== TAB 1 ====================
 with tab1:
@@ -116,6 +195,105 @@ with tab2:
 
 # ==================== TAB 3 ====================
 with tab3:
+    st.header("📝 Ανάλυση Κειμένου")
+    
+    # Input κειμένου
+    text_input = st.text_area("Εισάγετε το κείμενο προς ανάλυση:", height=300, key="main_text_input")
+    
+    if text_input:
+        # Υπο-tabs για κάθε λειτουργία
+        sub_tab1, sub_tab2, sub_tab3, sub_tab4, sub_tab5, sub_tab6, sub_tab7 = st.tabs([
+            "🔍 Επισήμανση & Οντότητες",
+            "📊 Στατιστικά",
+            "🔎 Αναζήτηση",
+            "📈 N-grams",
+            "📖 Concordance",
+            "⚖️ Ομοιότητα",
+            "📅 Ημερομηνίες"
+        ])
+    
+        with sub_tab1:
+            st.subheader("Επισήμανση Οντοτήτων (NER)")
+            entities = analyze_entities(text_input)
+            if entities:
+                for label, ents in entities.items():
+                    if ents:
+                        st.write(f"**{label}:** {', '.join(ents)}")
+            else:
+                st.info("Δεν βρέθηκαν οντότητες.")
+    
+            st.subheader("Εξαγωγή Προσώπων & Οργανισμών")
+            if entities.get("PERSON"):
+                st.write("👤 **Πρόσωπα:**", ", ".join(entities["PERSON"]))
+            if entities.get("ORG"):
+                st.write("🏢 **Οργανισμοί:**", ", ".join(entities["ORG"]))
+    
+        with sub_tab2:
+            st.subheader("Στατιστικά Κειμένου")
+            stats = text_statistics(text_input)
+            cols = st.columns(2)
+            for i, (k, v) in enumerate(stats.items()):
+                cols[i % 2].metric(k, v)
+    
+        with sub_tab3:
+            st.subheader("Αναζήτηση Λέξης/Φράσης")
+            search_term = st.text_input("Λέξη ή φράση:", key="search_term")
+            if search_term:
+                sentences = get_sentences(text_input)
+                matches = [s for s in sentences if search_term.lower() in s.lower()]
+                if matches:
+                    st.write(f"Βρέθηκαν {len(matches)} προτάσεις:")
+                    for m in matches[:20]: # Όριο 20
+                        st.write(f"- {m}")
+                else:
+                    st.info("Δεν βρέθηκαν προτάσεις.")
+    
+        with sub_tab4:
+            st.subheader("Ανάλυση N-grams")
+            col_n, col_k = st.columns(2)
+            n_val = col_n.slider("Μέγεθος n-gram", 2, 5, 2, key="ngram_n")
+            k_val = col_k.slider("Πόσα να εμφανιστούν", 5, 20, 10, key="ngram_k")
+            ngrams = get_ngrams(text_input, n=n_val, top_k=k_val)
+            if ngrams:
+                df_ngrams = pd.DataFrame(ngrams, columns=["N-gram", "Συχνότητα"])
+                st.dataframe(df_ngrams, use_container_width=True)
+            else:
+                st.info("Δεν βρέθηκαν n-grams.")
+    
+        with sub_tab5:
+            st.subheader("Συμφραστική Ανάλυση (Concordance)")
+            word_for_conc = st.text_input("Λέξη για concordance:", key="conc_word")
+            if word_for_conc:
+                conc_result = get_concordance(text_input, word_for_conc)
+                st.text(conc_result)
+    
+        with sub_tab6:
+            st.subheader("Ομοιότητα Κειμένων")
+            text_a = st.text_area("Κείμενο Α:", height=150, key="sim_a")
+            text_b = st.text_area("Κείμενο Β:", height=150, key="sim_b")
+            if st.button("Υπολογισμός Ομοιότητας"):
+                if text_a and text_b:
+                    sim = analyze_similarity(text_a, text_b)
+                    if sim is not None:
+                        st.metric("Ομοιότητα", f"{sim:.2%}")
+                    else:
+                        st.warning("Το μοντέλο spaCy δεν φορτώθηκε.")
+                else:
+                    st.warning("Συμπλήρωσε και τα δύο κείμενα.")
+    
+        with sub_tab7:
+            st.subheader("Εντοπισμός Ημερομηνιών")
+            # Χρησιμοποιούμε ξανά το NER για ημερομηνίες
+            entities_dates = analyze_entities(text_input)
+            if entities_dates.get("DATE"):
+                st.write("📅 **Ημερομηνίες που βρέθηκαν:**")
+                for d in entities_dates["DATE"]:
+                    st.write(f"- {d}")
+            else:
+                st.info("Δεν βρέθηκαν ημερομηνίες.")
+
+# ==================== TAB 4 ====================
+with tab4:
     st.title("📊 Οικονομικά στοιχεία")
 
     SHEET_URL = "https://docs.google.com/spreadsheets/d/1mjZCY7v6w1-e_NYN1w8v9F-AZqAXUBiY9I3yNPFfqWI/edit?usp=sharing"
