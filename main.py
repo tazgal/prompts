@@ -1,5 +1,6 @@
 import streamlit as st
 from st_copy_button import st_copy_button
+import pandas as pd 
 
 st.set_page_config(layout="wide")
 st.markdown("""
@@ -12,7 +13,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-tab1, tab2 = st.tabs(["prompts","other apps"])
+tab1, tab2, tab3 = st.tabs(["prompts","other apps","test"])
 
 with tab1:
 
@@ -86,5 +87,11 @@ with tab2:
     st.link_button("Μπούσουλας","https://bousoulas.streamlit.app/")
 
 
-
+with tab3:
+    df = pd.DataFrame({
+  'first column': [1, 2, 3, 4],
+  'second column': [10, 20, 30, 40]
+    })
+    
+    df
 
