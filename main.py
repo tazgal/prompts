@@ -401,9 +401,9 @@ with tab4:
 
 with tab5: 
     
-            st.title("Δημιουργία Διαγράμματος από Ακμές")
-        
-            default_edges = """run -> intr
+        st.title("Δημιουργία Διαγράμματος από Ακμές")
+    
+        default_edges = """run -> intr
         intr -> runbl
         runbl -> run
         run -> kernel
@@ -484,76 +484,76 @@ with tab5:
                 st.code(graph.source, language="dot")
     
     
-    with tab6: 
-        # --- Αρχικοποίηση session state ---
-        if "markers" not in st.session_state:
-            st.session_state.markers = []
+with tab6: 
+    # --- Αρχικοποίηση session state ---
+    if "markers" not in st.session_state:
+        st.session_state.markers = []
+    
+    if "last_clicked" not in st.session_state:
+        st.session_state.last_clicked = None
+    
+    st.title("🗺️ Χάρτης με Σημεία και Περιγραφές")
+    
+    # --- Δημιουργία χάρτη ---
+    # Κέντρο Αθήνα
+    m = folium.Map(location=[37.98, 23.72], zoom_start=12)
+    
+    # Προσθήκη ήδη αποθηκευμένων markers
+    for marker in st.session_state.markers:
+        folium.Marker(
+            location=[marker["lat"], marker["lon"]],
+            popup=marker["label"],
+            tooltip=marker["label"],
+            icon=folium.Icon(color="blue", icon="info-sign")
+        ).add_to(m)
+    
+    # --- Εμφάνιση χάρτη και λήψη δεδομένων ---
+    map_data = st_folium(m, width=700, height=500, key="map")
+    
+    # --- Έλεγχος για νέο κλικ ---
+    if map_data.get("last_clicked"):
+        clicked = map_data["last_clicked"]
+        st.session_state.last_clicked = (clicked["lat"], clicked["lng"])
+    
+    # --- Φόρμα για label ---
+    if st.session_state.last_clicked:
+        lat, lon = st.session_state.last_clicked
+        st.info(f"Επιλεγμένο σημείο: **{lat:.4f}, {lon:.4f}**")
+    
+        with st.form("add_marker_form"):
+            label = st.text_input("Περιγραφή (label):", placeholder="π.χ. Σημείο ενδιαφέροντος")
+            submitted = st.form_submit_button("Αποθήκευση σημείου")
+    
+            if submitted:
+                if label.strip():
+                    st.session_state.markers.append({
+                        "label": label.strip(),
+                        "lat": lat,
+                        "lon": lon
+                    })
+                    st.session_state.last_clicked = None # Καθαρισμός
+                    st.rerun()
+                else:
+                    st.warning("Γράψε μια περιγραφή.")
+    
+    # --- Εμφάνιση πίνακα και εξαγωγή ---
+    if st.session_state.markers:
+        st.subheader("📋 Αποθηκευμένα σημεία")
+        df = pd.DataFrame(st.session_state.markers)
+        st.dataframe(df, use_container_width=True)
+    
+        # --- Εξαγωγή ως CSV ---
+        csv = df.to_csv(index=False).encode('utf-8')
+        st.download_button(
+            label="📥 Λήψη πίνακα (CSV)",
+            data=csv,
+            file_name="map_points.csv",
+            mime="text/csv",
+        )
+    
+        # --- Εξαγωγή ως εικόνα (απλοποιημένη λύση) ---
+        # Σημείωση: Η τέλεια εξαγωγή εικόνας από Folium είναι σύνθετη.
+        # Εδώ χρησιμοποιούμε μια base64 κωδικοποίηση του HTML για προεπισκόπηση,
+        # αλλά για πραγματικό PNG χρειάζεται imgkit/wkhtmltopdf (δες σχόλιο πιο κάτω).
+        st.caption("Για εξαγωγή εικόνας, δες τις οδηγίες στο τέλος.")    
         
-        if "last_clicked" not in st.session_state:
-            st.session_state.last_clicked = None
-        
-        st.title("🗺️ Χάρτης με Σημεία και Περιγραφές")
-        
-        # --- Δημιουργία χάρτη ---
-        # Κέντρο Αθήνα
-        m = folium.Map(location=[37.98, 23.72], zoom_start=12)
-        
-        # Προσθήκη ήδη αποθηκευμένων markers
-        for marker in st.session_state.markers:
-            folium.Marker(
-                location=[marker["lat"], marker["lon"]],
-                popup=marker["label"],
-                tooltip=marker["label"],
-                icon=folium.Icon(color="blue", icon="info-sign")
-            ).add_to(m)
-        
-        # --- Εμφάνιση χάρτη και λήψη δεδομένων ---
-        map_data = st_folium(m, width=700, height=500, key="map")
-        
-        # --- Έλεγχος για νέο κλικ ---
-        if map_data.get("last_clicked"):
-            clicked = map_data["last_clicked"]
-            st.session_state.last_clicked = (clicked["lat"], clicked["lng"])
-        
-        # --- Φόρμα για label ---
-        if st.session_state.last_clicked:
-            lat, lon = st.session_state.last_clicked
-            st.info(f"Επιλεγμένο σημείο: **{lat:.4f}, {lon:.4f}**")
-        
-            with st.form("add_marker_form"):
-                label = st.text_input("Περιγραφή (label):", placeholder="π.χ. Σημείο ενδιαφέροντος")
-                submitted = st.form_submit_button("Αποθήκευση σημείου")
-        
-                if submitted:
-                    if label.strip():
-                        st.session_state.markers.append({
-                            "label": label.strip(),
-                            "lat": lat,
-                            "lon": lon
-                        })
-                        st.session_state.last_clicked = None # Καθαρισμός
-                        st.rerun()
-                    else:
-                        st.warning("Γράψε μια περιγραφή.")
-        
-        # --- Εμφάνιση πίνακα και εξαγωγή ---
-        if st.session_state.markers:
-            st.subheader("📋 Αποθηκευμένα σημεία")
-            df = pd.DataFrame(st.session_state.markers)
-            st.dataframe(df, use_container_width=True)
-        
-            # --- Εξαγωγή ως CSV ---
-            csv = df.to_csv(index=False).encode('utf-8')
-            st.download_button(
-                label="📥 Λήψη πίνακα (CSV)",
-                data=csv,
-                file_name="map_points.csv",
-                mime="text/csv",
-            )
-        
-            # --- Εξαγωγή ως εικόνα (απλοποιημένη λύση) ---
-            # Σημείωση: Η τέλεια εξαγωγή εικόνας από Folium είναι σύνθετη.
-            # Εδώ χρησιμοποιούμε μια base64 κωδικοποίηση του HTML για προεπισκόπηση,
-            # αλλά για πραγματικό PNG χρειάζεται imgkit/wkhtmltopdf (δες σχόλιο πιο κάτω).
-            st.caption("Για εξαγωγή εικόνας, δες τις οδηγίες στο τέλος.")    
-            
