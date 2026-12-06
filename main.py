@@ -12,7 +12,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-tab1, tab2 = st.tabs("prompts","alla")
+tab1, tab2 = st.tabs(["prompts","alla"])
 
 with tab1:
 
