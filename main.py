@@ -15,6 +15,7 @@ from streamlit_folium import st_folium
 import io
 import base64
 from PIL import Image
+from folium.plugins import MeasureControl
 
 # NLTK data (αν δεν υπάρχει)
 import nltk
@@ -493,6 +494,12 @@ with tab6:
 
     # --- Δημιουργία χάρτη ---
     m = folium.Map(location=[37.98, 23.72], zoom_start=12)
+
+        MeasureControl(
+        position='bottomleft',
+        primary_length_unit='kilometers',
+        secondary_length_unit='meters'
+    ).add_to(m)
 
     # Προσθήκη ήδη αποθηκευμένων markers
     for marker in st.session_state.markers:
