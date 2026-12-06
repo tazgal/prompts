@@ -67,9 +67,9 @@ with col1:
 
 with col2: 
     st.header("Αρχικό κείμενο")
-    st.text_input("Αρχικό κείμενο")
+    st.text_input("Αρχικό κείμενο",height=600)
     st.text("test")
     
 with col3: 
-    st.header("Επεξεργασμένο κείμενο")
+    st.header("Επεξεργασμένο κείμενο",height=600)
     st.text_input("Τελικό κείμενο")
