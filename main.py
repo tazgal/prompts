@@ -207,6 +207,8 @@ with tab1:
         
         st.link_button("Deepseek", "https://chat.deepseek.com")
         st.link_button("ChatGPT", "https://chatgpt.com")
+        st.link_button("Mistral", "https://chat-box.ai/app/el")
+        st.link_button("Claude","https://claude.ai/new")
 
     with col2:
         st.header("Αρχικό κείμενο")
