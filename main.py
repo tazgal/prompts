@@ -10,6 +10,8 @@ from nltk.text import Text
 from nltk.tokenize import word_tokenize
 from sklearn.feature_extraction.text import CountVectorizer
 import graphviz
+from streamlit_plotly_mapbox_events import plotly_mapbox_events
+import plotly.express as px
 
 
 # NLTK data (αν δεν υπάρχει)
@@ -475,3 +477,30 @@ with tab5:
         # Προαιρετικά: εμφάνιση του κώδικα DOT
         with st.expander("Κώδικας DOT"):
             st.code(graph.source, language="dot")
+
+
+with tab6: 
+
+    
+    # 1. Δεδομένα & Plotly Figure
+    df = pd.DataFrame({
+        'lat': [49.058, 50.383], 'lon': [11.115, 12.528], 'name': ['A', 'B']
+    })
+    mapbox = px.scatter_mapbox(df, lat="lat", lon="lon", hover_name="name", zoom=5)
+    mapbox.update_layout(mapbox_style="carto-positron")
+    
+    # 2. Κλήση του component
+    # Επιστρέφει tuple: (click_events, select_events, hover_events)
+    events = plotly_mapbox_events(
+        mapbox,
+        click_event=True,      # Ενεργοποίηση click
+        select_event=True,     # Ενεργοποίηση select
+        hover_event=True,      # Ενεργοποίηση hover
+        override_height=600    # Ύψος χάρτη
+    )
+    
+    # 3. Εμφάνιση αποτελεσμάτων
+    # Κάθε στοιχείο είναι λίστα από dicts με 'lat', 'lon', 'pointIndex' κ.λπ.
+    st.write("Click:", events[0])
+    st.write("Select:", events[1])
+    st.write("Hover:", events[2])
