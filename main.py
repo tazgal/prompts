@@ -490,7 +490,6 @@ with tab6:
     if "last_clicked" not in st.session_state:
         st.session_state.last_clicked = None
 
-    st.title("🗺️ Χάρτης με Σημεία και Περιγραφές")
 
     # --- Δημιουργία χάρτη ---
     m = folium.Map(location=[37.98, 23.72], zoom_start=12)
@@ -505,7 +504,7 @@ with tab6:
         ).add_to(m)
 
     # --- Εμφάνιση χάρτη και λήψη δεδομένων ---
-    map_data = st_folium(m, width=700, height=500, key="map")
+    map_data = st_folium(m, use_container_width=True, height=800, key="map")
 
     # --- Έλεγχος για νέο κλικ ---
     if map_data.get("last_clicked"):
