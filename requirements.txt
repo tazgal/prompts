@@ -9,3 +9,6 @@ graphviz
 streamlit-plotly-mapbox-events
 folium
 streamlit-folium
+reportlab==4.1.0
+beautifulsoup4==4.12.2
+requests==2.32.0
