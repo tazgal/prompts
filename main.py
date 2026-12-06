@@ -169,6 +169,19 @@ with tab1:
                 7. Είναι για ρεπορτάζ σε εφημερίδα με συγκεκριμένη πολιτική τοποθέτηση οπότε μην αλλοιώσεις
             """
 
+    prompt3 = """Δώσε μου τα βασικά σημεία του κείμενου σε bullet και σε μια συμπυκνωμένη παράγραφο
+    """
+
+    prompt4 = """Αυτό είναι μια μεγάλη ομιλία
+            Θέλω να μου δώσεις τις βασικές ενότητες της (υπολογίζοντας πόσες περίπου λέξεις αντιστοιχούν σε αυτή) 
+            Να μου προτείνεις υπότιτλους που να αντιστοιχούν στην ενότητα αυτή 
+    """
+
+    prompt5 = """Αυτό είναι ένα οικονομικό κείμενο. 
+            Θέλω να μου δώσεις μια λίστα με τα βασικά στοιχεία που περιέχονται σε αυτό σε μια λίστα που να μπορώ να αξιοποιήσω, 
+            και την βασική ιδέα σε μια δυο γραμμές
+    """
+
     with col1:
         st.header("Prompts")
         with st.expander("Μείωση λέξεων"):
@@ -178,6 +191,20 @@ with tab1:
         with st.expander("Ομιλία σε εκδήλωση"):
             text2 = st.text_area("Reportage", value=prompt2, key="area_meiosi2")
             st_copy_button(text2, key="copy2")
+
+        with st.expander("Βασικά σημεία"):
+            text3 = st.text_area("Βασικά σημεία", value=prompt3, key="area_meiosi3")
+            st_copy_button(text3, key="copy3")
+
+        with st.expander("Υπότιτλοι σε ομιλία"):
+            text4 = st.text_area("Ομιλία", value=prompt4, key="area_meiosi4")
+            st_copy_button(text4, key="copy4")
+
+        with st.expander("Οικονομία"):
+            text5 = st.text_area("Economy στοιχεία", value=prompt5, key="area_meiosi5")
+            st_copy_button(text5,key = "copy5")
+
+        with 
 
         st.link_button("Deepseek", "https://chat.deepseek.com")
         st.link_button("ChatGPT", "https://chatgpt.com")
