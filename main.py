@@ -10,8 +10,13 @@ from nltk.text import Text
 from nltk.tokenize import word_tokenize
 from sklearn.feature_extraction.text import CountVectorizer
 import graphviz
-from streamlit_plotly_mapbox_events import plotly_mapbox_events
-import plotly.express as px
+import folium
+from streamlit_folium import st_folium
+import pandas as pd
+import io
+import base64
+from PIL import Image
+
 
 
 # NLTK data (αν δεν υπάρχει)
@@ -396,111 +401,159 @@ with tab4:
 
 with tab5: 
     
-        st.title("Δημιουργία Διαγράμματος από Ακμές")
-    
-        default_edges = """run -> intr
-    intr -> runbl
-    runbl -> run
-    run -> kernel
-    kernel -> zombie
-    kernel -> sleep
-    kernel -> runmem
-    sleep -> swap
-    swap -> runswap
-    runswap -> new
-    runswap -> runmem
-    new -> runmem
-    sleep -> runmem"""
-    
-        edges_text = st.text_area(
-            "Γράψε τις ακμές (μία ανά γραμμή, μορφή: A -> B):",
-            value=default_edges,
-            height=300,
-            key="edges_input"
-        )
-    
-        # Επιλογές μορφοποίησης
-        rankdir = st.radio(
-            "Κατεύθυνση",
-            ["LR", "TB", "RL", "BT"],
-            horizontal=True,
-            key="rankdir_choice"
-        )
-    
-        node_shape = st.selectbox(
-            "Σχήμα κόμβων",
-            ["box", "circle", "ellipse", "diamond", "plaintext"],
-            key="node_shape_choice"
-        )
-    
-        node_color = st.color_picker(
-            "Χρώμα κόμβων",
-            "#c6dbef",
-            key="node_color_choice"
-        )
-    
-        # Δημιουργία graphviz object — ΧΩΡΙΣ κουμπί, live update
-        graph = graphviz.Digraph()
-    
-        # Εφαρμογή των επιλογών του χρήστη
-        graph.attr(rankdir=rankdir)
-        graph.attr("node", shape=node_shape, style="filled", fillcolor=node_color)
-    
-        # Ανάλυση γραμμών
-        for line in edges_text.strip().split("\n"):
-            line = line.strip()
-            if not line:
-                continue
-    
-            # Υποστήριξη διαχωριστικών: ->, →, -, >
-            if "->" in line:
-                parts = line.split("->")
-            elif "→" in line:
-                parts = line.split("→")
-            else:
-                st.warning(f"Παραβλέφθηκε γραμμή (δεν βρέθηκε '->'): {line}")
-                continue
-    
-            if len(parts) == 2:
-                source = parts[0].strip()
-                target = parts[1].strip()
-                if source and target:
-                    graph.edge(source, target)
+            st.title("Δημιουργία Διαγράμματος από Ακμές")
+        
+            default_edges = """run -> intr
+        intr -> runbl
+        runbl -> run
+        run -> kernel
+        kernel -> zombie
+        kernel -> sleep
+        kernel -> runmem
+        sleep -> swap
+        swap -> runswap
+        runswap -> new
+        runswap -> runmem
+        new -> runmem
+        sleep -> runmem"""
+        
+            edges_text = st.text_area(
+                "Γράψε τις ακμές (μία ανά γραμμή, μορφή: A -> B):",
+                value=default_edges,
+                height=300,
+                key="edges_input"
+            )
+        
+            # Επιλογές μορφοποίησης
+            rankdir = st.radio(
+                "Κατεύθυνση",
+                ["LR", "TB", "RL", "BT"],
+                horizontal=True,
+                key="rankdir_choice"
+            )
+        
+            node_shape = st.selectbox(
+                "Σχήμα κόμβων",
+                ["box", "circle", "ellipse", "diamond", "plaintext"],
+                key="node_shape_choice"
+            )
+        
+            node_color = st.color_picker(
+                "Χρώμα κόμβων",
+                "#c6dbef",
+                key="node_color_choice"
+            )
+        
+            # Δημιουργία graphviz object — ΧΩΡΙΣ κουμπί, live update
+            graph = graphviz.Digraph()
+        
+            # Εφαρμογή των επιλογών του χρήστη
+            graph.attr(rankdir=rankdir)
+            graph.attr("node", shape=node_shape, style="filled", fillcolor=node_color)
+        
+            # Ανάλυση γραμμών
+            for line in edges_text.strip().split("\n"):
+                line = line.strip()
+                if not line:
+                    continue
+        
+                # Υποστήριξη διαχωριστικών: ->, →, -, >
+                if "->" in line:
+                    parts = line.split("->")
+                elif "→" in line:
+                    parts = line.split("→")
                 else:
-                    st.warning(f"Παραβλέφθηκε γραμμή (κενό όνομα): {line}")
-            else:
-                st.warning(f"Παραβλέφθηκε γραμμή (πολλά '->'): {line}")
+                    st.warning(f"Παραβλέφθηκε γραμμή (δεν βρέθηκε '->'): {line}")
+                    continue
+        
+                if len(parts) == 2:
+                    source = parts[0].strip()
+                    target = parts[1].strip()
+                    if source and target:
+                        graph.edge(source, target)
+                    else:
+                        st.warning(f"Παραβλέφθηκε γραμμή (κενό όνομα): {line}")
+                else:
+                    st.warning(f"Παραβλέφθηκε γραμμή (πολλά '->'): {line}")
+        
+            # Εμφάνιση
+            st.graphviz_chart(graph)
+        
+            # Προαιρετικά: εμφάνιση του κώδικα DOT
+            with st.expander("Κώδικας DOT"):
+                st.code(graph.source, language="dot")
     
-        # Εμφάνιση
-        st.graphviz_chart(graph)
     
-        # Προαιρετικά: εμφάνιση του κώδικα DOT
-        with st.expander("Κώδικας DOT"):
-            st.code(graph.source, language="dot")
-
-
-with tab6: 
-
-    
-    # 1. Δεδομένα & Plotly Figure
-    df = pd.DataFrame({
-        'lat': [49.058, 50.383], 'lon': [11.115, 12.528], 'name': ['A', 'B']
-    })
-    mapbox = px.scatter_mapbox(df, lat="lat", lon="lon", hover_name="name", zoom=5)
-    mapbox.update_layout(mapbox_style="carto-positron")
-    
-    # 2. Κλήση του component
-    # Επιστρέφει tuple: (click_events, select_events, hover_events)
-    events = plotly_mapbox_events(
-        mapbox,
-        click_event=True,      # Ενεργοποίηση click
-        select_event=True,     # Ενεργοποίηση select
-        hover_event=True,      # Ενεργοποίηση hover
-        override_height=600    # Ύψος χάρτη
-    )
-    
-    # 3. Εμφάνιση αποτελεσμάτων
-    # Κάθε στοιχείο είναι λίστα από dicts με 'lat', 'lon', 'pointIndex' κ.λπ.
-    st.write("Click:", events[0])
-    st.write("Select:", events[1])
-    st.write("Hover:", events[2])
+    with tab6: 
+        # --- Αρχικοποίηση session state ---
+        if "markers" not in st.session_state:
+            st.session_state.markers = []
+        
+        if "last_clicked" not in st.session_state:
+            st.session_state.last_clicked = None
+        
+        st.title("🗺️ Χάρτης με Σημεία και Περιγραφές")
+        
+        # --- Δημιουργία χάρτη ---
+        # Κέντρο Αθήνα
+        m = folium.Map(location=[37.98, 23.72], zoom_start=12)
+        
+        # Προσθήκη ήδη αποθηκευμένων markers
+        for marker in st.session_state.markers:
+            folium.Marker(
+                location=[marker["lat"], marker["lon"]],
+                popup=marker["label"],
+                tooltip=marker["label"],
+                icon=folium.Icon(color="blue", icon="info-sign")
+            ).add_to(m)
+        
+        # --- Εμφάνιση χάρτη και λήψη δεδομένων ---
+        map_data = st_folium(m, width=700, height=500, key="map")
+        
+        # --- Έλεγχος για νέο κλικ ---
+        if map_data.get("last_clicked"):
+            clicked = map_data["last_clicked"]
+            st.session_state.last_clicked = (clicked["lat"], clicked["lng"])
+        
+        # --- Φόρμα για label ---
+        if st.session_state.last_clicked:
+            lat, lon = st.session_state.last_clicked
+            st.info(f"Επιλεγμένο σημείο: **{lat:.4f}, {lon:.4f}**")
+        
+            with st.form("add_marker_form"):
+                label = st.text_input("Περιγραφή (label):", placeholder="π.χ. Σημείο ενδιαφέροντος")
+                submitted = st.form_submit_button("Αποθήκευση σημείου")
+        
+                if submitted:
+                    if label.strip():
+                        st.session_state.markers.append({
+                            "label": label.strip(),
+                            "lat": lat,
+                            "lon": lon
+                        })
+                        st.session_state.last_clicked = None # Καθαρισμός
+                        st.rerun()
+                    else:
+                        st.warning("Γράψε μια περιγραφή.")
+        
+        # --- Εμφάνιση πίνακα και εξαγωγή ---
+        if st.session_state.markers:
+            st.subheader("📋 Αποθηκευμένα σημεία")
+            df = pd.DataFrame(st.session_state.markers)
+            st.dataframe(df, use_container_width=True)
+        
+            # --- Εξαγωγή ως CSV ---
+            csv = df.to_csv(index=False).encode('utf-8')
+            st.download_button(
+                label="📥 Λήψη πίνακα (CSV)",
+                data=csv,
+                file_name="map_points.csv",
+                mime="text/csv",
+            )
+        
+            # --- Εξαγωγή ως εικόνα (απλοποιημένη λύση) ---
+            # Σημείωση: Η τέλεια εξαγωγή εικόνας από Folium είναι σύνθετη.
+            # Εδώ χρησιμοποιούμε μια base64 κωδικοποίηση του HTML για προεπισκόπηση,
+            # αλλά για πραγματικό PNG χρειάζεται imgkit/wkhtmltopdf (δες σχόλιο πιο κάτω).
+            st.caption("Για εξαγωγή εικόνας, δες τις οδηγίες στο τέλος.")    
+            
