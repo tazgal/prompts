@@ -410,3 +410,14 @@ with tab5:
     graph.edge("sleep", "runmem")
     
     st.graphviz_chart(graph, alt="Flow chart of process states")
+
+
+    st.graphviz_chart("""
+        digraph{
+        τάσος -> μαίρη
+        μαίρη -> νίκος
+        μαίρη -> νίκη
+        νίκη ->τάσος
+        }
+    
+    """)
