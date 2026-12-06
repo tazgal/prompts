@@ -12,12 +12,9 @@ from sklearn.feature_extraction.text import CountVectorizer
 import graphviz
 import folium
 from streamlit_folium import st_folium
-import pandas as pd
 import io
 import base64
 from PIL import Image
-
-
 
 # NLTK data (αν δεν υπάρχει)
 import nltk
@@ -151,7 +148,7 @@ def multi_line_chart(df, date_col, metrics, height=400):
 
 
 # ==================== TABS ====================
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(["prompts", "other apps", "NLP", "economy", "graph","test"])
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(["prompts", "other apps", "NLP", "economy", "graph", "test"])
 
 
 # ==================== TAB 1 ====================
@@ -211,20 +208,19 @@ with tab1:
 
         with st.expander("Οικονομία"):
             text5 = st.text_area("Economy στοιχεία", value=prompt5, key="area_meiosi5")
-            st_copy_button(text5,key = "copy5")
+            st_copy_button(text5, key="copy5")
 
-        
         st.link_button("Deepseek", "https://chat.deepseek.com")
         st.link_button("ChatGPT", "https://chatgpt.com")
         st.link_button("Mistral", "https://chat-box.ai/app/el")
-        st.link_button("Claude","https://claude.ai/new")
+        st.link_button("Claude", "https://claude.ai/new")
 
     with col2:
         st.header("Αρχικό κείμενο")
         text_arxiko = st.text_area("Αρχικό κείμενο", height=600, key="arxiko_keimeno")
         word_count_arxiko = len(text_arxiko.split()) if text_arxiko else 0
         st.caption(f"Αριθμός λέξεων: {word_count_arxiko}")
-        st_copy_button(text_arxiko, key = "copy_arxiko")
+        st_copy_button(text_arxiko, key="copy_arxiko")
 
     with col3:
         st.header("Επεξεργασμένο κείμενο")
@@ -399,105 +395,106 @@ with tab4:
                     use_container_width=True,
                 )
 
-with tab5: 
-    
-        st.title("Δημιουργία Διαγράμματος από Ακμές")
-    
-        default_edges = """run -> intr
-        intr -> runbl
-        runbl -> run
-        run -> kernel
-        kernel -> zombie
-        kernel -> sleep
-        kernel -> runmem
-        sleep -> swap
-        swap -> runswap
-        runswap -> new
-        runswap -> runmem
-        new -> runmem
-        sleep -> runmem"""
-        
-            edges_text = st.text_area(
-                "Γράψε τις ακμές (μία ανά γραμμή, μορφή: A -> B):",
-                value=default_edges,
-                height=300,
-                key="edges_input"
-            )
-        
-            # Επιλογές μορφοποίησης
-            rankdir = st.radio(
-                "Κατεύθυνση",
-                ["LR", "TB", "RL", "BT"],
-                horizontal=True,
-                key="rankdir_choice"
-            )
-        
-            node_shape = st.selectbox(
-                "Σχήμα κόμβων",
-                ["box", "circle", "ellipse", "diamond", "plaintext"],
-                key="node_shape_choice"
-            )
-        
-            node_color = st.color_picker(
-                "Χρώμα κόμβων",
-                "#c6dbef",
-                key="node_color_choice"
-            )
-        
-            # Δημιουργία graphviz object — ΧΩΡΙΣ κουμπί, live update
-            graph = graphviz.Digraph()
-        
-            # Εφαρμογή των επιλογών του χρήστη
-            graph.attr(rankdir=rankdir)
-            graph.attr("node", shape=node_shape, style="filled", fillcolor=node_color)
-        
-            # Ανάλυση γραμμών
-            for line in edges_text.strip().split("\n"):
-                line = line.strip()
-                if not line:
-                    continue
-        
-                # Υποστήριξη διαχωριστικών: ->, →, -, >
-                if "->" in line:
-                    parts = line.split("->")
-                elif "→" in line:
-                    parts = line.split("→")
-                else:
-                    st.warning(f"Παραβλέφθηκε γραμμή (δεν βρέθηκε '->'): {line}")
-                    continue
-        
-                if len(parts) == 2:
-                    source = parts[0].strip()
-                    target = parts[1].strip()
-                    if source and target:
-                        graph.edge(source, target)
-                    else:
-                        st.warning(f"Παραβλέφθηκε γραμμή (κενό όνομα): {line}")
-                else:
-                    st.warning(f"Παραβλέφθηκε γραμμή (πολλά '->'): {line}")
-        
-            # Εμφάνιση
-            st.graphviz_chart(graph)
-        
-            # Προαιρετικά: εμφάνιση του κώδικα DOT
-            with st.expander("Κώδικας DOT"):
-                st.code(graph.source, language="dot")
-    
-    
-with tab6: 
+
+# ==================== TAB 5 ====================
+with tab5:
+    st.title("Δημιουργία Διαγράμματος από Ακμές")
+
+    default_edges = """run -> intr
+intr -> runbl
+runbl -> run
+run -> kernel
+kernel -> zombie
+kernel -> sleep
+kernel -> runmem
+sleep -> swap
+swap -> runswap
+runswap -> new
+runswap -> runmem
+new -> runmem
+sleep -> runmem"""
+
+    edges_text = st.text_area(
+        "Γράψε τις ακμές (μία ανά γραμμή, μορφή: A -> B):",
+        value=default_edges,
+        height=300,
+        key="edges_input"
+    )
+
+    # Επιλογές μορφοποίησης
+    rankdir = st.radio(
+        "Κατεύθυνση",
+        ["LR", "TB", "RL", "BT"],
+        horizontal=True,
+        key="rankdir_choice"
+    )
+
+    node_shape = st.selectbox(
+        "Σχήμα κόμβων",
+        ["box", "circle", "ellipse", "diamond", "plaintext"],
+        key="node_shape_choice"
+    )
+
+    node_color = st.color_picker(
+        "Χρώμα κόμβων",
+        "#c6dbef",
+        key="node_color_choice"
+    )
+
+    # Δημιουργία graphviz object — ΧΩΡΙΣ κουμπί, live update
+    graph = graphviz.Digraph()
+
+    # Εφαρμογή των επιλογών του χρήστη
+    graph.attr(rankdir=rankdir)
+    graph.attr("node", shape=node_shape, style="filled", fillcolor=node_color)
+
+    # Ανάλυση γραμμών
+    for line in edges_text.strip().split("\n"):
+        line = line.strip()
+        if not line:
+            continue
+
+        # Υποστήριξη διαχωριστικών: ->, →, -, >
+        if "->" in line:
+            parts = line.split("->")
+        elif "→" in line:
+            parts = line.split("→")
+        else:
+            st.warning(f"Παραβλέφθηκε γραμμή (δεν βρέθηκε '->'): {line}")
+            continue
+
+        if len(parts) == 2:
+            source = parts[0].strip()
+            target = parts[1].strip()
+            if source and target:
+                graph.edge(source, target)
+            else:
+                st.warning(f"Παραβλέφθηκε γραμμή (κενό όνομα): {line}")
+        else:
+            st.warning(f"Παραβλέφθηκε γραμμή (πολλά '->'): {line}")
+
+    # Εμφάνιση
+    st.graphviz_chart(graph)
+
+    # Προαιρετικά: εμφάνιση του κώδικα DOT
+    with st.expander("Κώδικας DOT"):
+        st.code(graph.source, language="dot")
+
+
+# ==================== TAB 6 ====================
+with tab6:
     # --- Αρχικοποίηση session state ---
     if "markers" not in st.session_state:
         st.session_state.markers = []
-    
+
     if "last_clicked" not in st.session_state:
         st.session_state.last_clicked = None
-    
+
     st.title("🗺️ Χάρτης με Σημεία και Περιγραφές")
-    
+
     # --- Δημιουργία χάρτη ---
-    # Κέντρο Αθήνα
     m = folium.Map(location=[37.98, 23.72], zoom_start=12)
-    
+
     # Προσθήκη ήδη αποθηκευμένων markers
     for marker in st.session_state.markers:
         folium.Marker(
@@ -506,24 +503,24 @@ with tab6:
             tooltip=marker["label"],
             icon=folium.Icon(color="blue", icon="info-sign")
         ).add_to(m)
-    
+
     # --- Εμφάνιση χάρτη και λήψη δεδομένων ---
     map_data = st_folium(m, width=700, height=500, key="map")
-    
+
     # --- Έλεγχος για νέο κλικ ---
     if map_data.get("last_clicked"):
         clicked = map_data["last_clicked"]
         st.session_state.last_clicked = (clicked["lat"], clicked["lng"])
-    
+
     # --- Φόρμα για label ---
     if st.session_state.last_clicked:
         lat, lon = st.session_state.last_clicked
         st.info(f"Επιλεγμένο σημείο: **{lat:.4f}, {lon:.4f}**")
-    
+
         with st.form("add_marker_form"):
             label = st.text_input("Περιγραφή (label):", placeholder="π.χ. Σημείο ενδιαφέροντος")
             submitted = st.form_submit_button("Αποθήκευση σημείου")
-    
+
             if submitted:
                 if label.strip():
                     st.session_state.markers.append({
@@ -531,29 +528,30 @@ with tab6:
                         "lat": lat,
                         "lon": lon
                     })
-                    st.session_state.last_clicked = None # Καθαρισμός
+                    st.session_state.last_clicked = None
                     st.rerun()
                 else:
                     st.warning("Γράψε μια περιγραφή.")
-    
+
     # --- Εμφάνιση πίνακα και εξαγωγή ---
     if st.session_state.markers:
         st.subheader("📋 Αποθηκευμένα σημεία")
-        df = pd.DataFrame(st.session_state.markers)
-        st.dataframe(df, use_container_width=True)
-    
+        df_markers = pd.DataFrame(st.session_state.markers)
+        st.dataframe(df_markers, use_container_width=True)
+
         # --- Εξαγωγή ως CSV ---
-        csv = df.to_csv(index=False).encode('utf-8')
+        csv = df_markers.to_csv(index=False).encode("utf-8")
         st.download_button(
             label="📥 Λήψη πίνακα (CSV)",
             data=csv,
             file_name="map_points.csv",
             mime="text/csv",
         )
-    
-        # --- Εξαγωγή ως εικόνα (απλοποιημένη λύση) ---
-        # Σημείωση: Η τέλεια εξαγωγή εικόνας από Folium είναι σύνθετη.
-        # Εδώ χρησιμοποιούμε μια base64 κωδικοποίηση του HTML για προεπισκόπηση,
-        # αλλά για πραγματικό PNG χρειάζεται imgkit/wkhtmltopdf (δες σχόλιο πιο κάτω).
-        st.caption("Για εξαγωγή εικόνας, δες τις οδηγίες στο τέλος.")    
-        
+
+        # --- Κουμπί καθαρισμού ---
+        if st.button("🗑️ Καθαρισμός όλων"):
+            st.session_state.markers = []
+            st.session_state.last_clicked = None
+            st.rerun()
+
+        st.caption("Για εξαγωγή εικόνας, δες τις οδηγίες στο τέλος.")
