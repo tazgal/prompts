@@ -1,4 +1,5 @@
 import streamlit as st
+from st_copy_button import st_copy_button
 
 st.set_page_config(layout="wide")
 st.markdown("""
