@@ -419,6 +419,10 @@ with tab5:
         height=300,
         key="edges_input"
     )
+
+    rankdir = st.radio("Κατεύθυνση", ["LR", "TB", "RL", "BT"], horizontal=True)
+    node_shape = st.selectbox("Σχήμα κόμβων", ["box", "circle", "ellipse", "diamond", "plaintext"])
+    node_color = st.color_picker("Χρώμα κόμβων", "#c6dbef")
     
     # Κουμπί για δημιουργία
     if st.button("Δημιούργησε Διάγραμμα"):
