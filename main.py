@@ -90,28 +90,8 @@ with tab2:
 
 
 with tab3:
-    dataframe = pd.DataFrame(
-    np.random.randn(10, 20),
-    columns=('col %d' % i for i in range(20)))
-
-    st.dataframe(dataframe.style.highlight_max(axis=0))
-
-    chart_data = pd.DataFrame(
-         np.random.randn(20, 3),
-         columns=['a', 'b', 'c'])
-    
-    st.line_chart(chart_data)
-
-    map_data = pd.DataFrame(
-        np.random.randn(1000, 2) / [50, 50] + [37.76, -122.4],
-        columns=['lat', 'lon'])
-    
-    st.map(map_data)
-
-    x = st.slider('x')  # 👈 this is a widget
-    st.write(x, 'squared is', x * x)
-
-
+        # ============ Συνάρτηση ============
+    @st.cache_data(ttl=300)  # ανανέωση κάθε 5 λεπτά
     def load_public_sheet(url: str) -> pd.DataFrame:
         """
         Διαβάζει ένα δημόσιο (link-shared) Google Sheet ως DataFrame.
@@ -135,76 +115,18 @@ with tab3:
     
         df = pd.read_csv(csv_url)
         return df
-
-
+    
+    
     # ============ Χρήση στο Streamlit ============
     st.title("📊 Οικονομικά στοιχεία")
     
-    SHEET_URL = "https://docs.google.com/spreadsheets/d/def load_public_sheet(url: str) -> pd.DataFrame:"
-    """
-    Διαβάζει ένα δημόσιο (link-shared) Google Sheet ως DataFrame.
-    Το url μπορεί να είναι οποιαδήποτε μορφή:
-      - https://docs.google.com/spreadsheets/d/ID/edit#gid=0
-      - https://docs.google.com/spreadsheets/d/ID/edit?usp=sharing
-      - ήδη export URL
-    """
-    # Βγάλε το spreadsheet ID από το URL
-    match = re.search(r"/spreadsheets/d/([a-zA-Z0-9-_]+)", url)
-    if not match:
-        raise ValueError("Δεν βρέθηκε spreadsheet ID στο URL")
-    sheet_id = match.group(1)
-
-    # Βγάλε το gid (tab id) αν υπάρχει
-    gid_match = re.search(r"[#&]gid=([0-9]+)", url)
-    gid = gid_match.group(1) if gid_match else "0"
-
-    # Φτιάξε το CSV export URL
-    csv_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={gid}"
-
-    df = pd.read_csv(csv_url)
-    return df
-
-
-# ============ Χρήση στο Streamlit ============
-st.title("📊 Οικονομικά στοιχεία")
-
-SHEET_URL = def load_public_sheet(url: str) -> pd.DataFrame:
-    """
-    Διαβάζει ένα δημόσιο (link-shared) Google Sheet ως DataFrame.
-    Το url μπορεί να είναι οποιαδήποτε μορφή:
-      - https://docs.google.com/spreadsheets/d/ID/edit#gid=0
-      - https://docs.google.com/spreadsheets/d/ID/edit?usp=sharing
-      - ήδη export URL
-    """
-    # Βγάλε το spreadsheet ID από το URL
-    match = re.search(r"/spreadsheets/d/([a-zA-Z0-9-_]+)", url)
-    if not match:
-        raise ValueError("Δεν βρέθηκε spreadsheet ID στο URL")
-    sheet_id = match.group(1)
-
-    # Βγάλε το gid (tab id) αν υπάρχει
-    gid_match = re.search(r"[#&]gid=([0-9]+)", url)
-    gid = gid_match.group(1) if gid_match else "0"
-
-    # Φτιάξε το CSV export URL
-    csv_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={gid}"
-
-    df = pd.read_csv(csv_url)
-    return df
-
-
-# ============ Χρήση στο Streamlit ============
-st.title("📊 Οικονομικά στοιχεία")
-
-SHEET_URL = "https://docs.google.com/spreadsheets/d/1mjZCY7v6w1-e_NYN1w8v9F-AZqAXUBiY9I3yNPFfqWI/edit?usp=sharing"
-
+    SHEET_URL = "https://docs.google.com/spreadsheets/d/1mjZCY7v6w1-e_NYN1w8v9F-AZqAXUBiY9I3yNPFfqWI/edit?usp=sharing"
     
     try:
         df = load_public_sheet(SHEET_URL)
         st.dataframe(df, width="stretch", hide_index=True)
     except Exception as e:
         st.error(f"Σφάλμα ανάγνωσης: {e}")
-
 
 
 
