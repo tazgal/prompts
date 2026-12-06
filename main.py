@@ -140,7 +140,7 @@ with tab3:
     # ============ Χρήση στο Streamlit ============
     st.title("📊 Οικονομικά στοιχεία")
     
-    SHEET_URL = "https://docs.google.com/spreadsheets/d/def load_public_sheet(url: str) -> pd.DataFrame:
+    SHEET_URL = "https://docs.google.com/spreadsheets/d/def load_public_sheet(url: str) -> pd.DataFrame:"
     """
     Διαβάζει ένα δημόσιο (link-shared) Google Sheet ως DataFrame.
     Το url μπορεί να είναι οποιαδήποτε μορφή:
