@@ -495,10 +495,10 @@ with tab6:
     # --- Δημιουργία χάρτη ---
     m = folium.Map(location=[37.98, 23.72], zoom_start=12)
 
-        MeasureControl(
-        position='bottomleft',
-        primary_length_unit='kilometers',
-        secondary_length_unit='meters'
+    MeasureControl(
+    position='bottomleft',
+    primary_length_unit='kilometers',
+    secondary_length_unit='meters'
     ).add_to(m)
 
     # Προσθήκη ήδη αποθηκευμένων markers
