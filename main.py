@@ -213,6 +213,7 @@ with tab1:
         text_arxiko = st.text_area("Αρχικό κείμενο", height=600, key="arxiko_keimeno")
         word_count_arxiko = len(text_arxiko.split()) if text_arxiko else 0
         st.caption(f"Αριθμός λέξεων: {word_count_arxiko}")
+        st_copy_button(text_arxiko, key = "copy_arxiko")
 
     with col3:
         st.header("Επεξεργασμένο κείμενο")
