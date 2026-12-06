@@ -91,7 +91,6 @@ with tab2:
 
 with tab3:
         # ============ Συνάρτηση ============
-    @st.cache_data(ttl=300)  # ανανέωση κάθε 5 λεπτά
     def load_public_sheet(url: str) -> pd.DataFrame:
         """
         Διαβάζει ένα δημόσιο (link-shared) Google Sheet ως DataFrame.
