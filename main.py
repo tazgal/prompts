@@ -3,6 +3,7 @@ from st_copy_button import st_copy_button
 import pandas as pd 
 import numpy as np 
 import re 
+import altair as alt
 
 st.set_page_config(layout="wide")
 st.markdown("""
@@ -127,44 +128,57 @@ with tab3:
     except Exception as e:
         st.error(f"Σφάλμα ανάγνωσης: {e}")
 
-st.sidebar.header("⚙️ Ρυθμίσεις γραφήματος")
 
-# Υποθέτουμε ότι η 1η στήλη είναι ημερομηνία/περίοδος και οι υπόλοιπες αριθμητικές
-all_cols = df.columns.tolist()
+        def simple_line_chart(df, date_col, y_col, height=400):
+        chart = alt.Chart(df.reset_index()).mark_line(point=True).encode(
+            x=alt.X(date_col, title=date_col),
+            y=alt.Y(f"{y_col}:Q", title=y_col),
+            tooltip=[date_col, y_col]
+        ).properties(height=height)
+        return chart
 
-# Προσπάθησε να κάνεις την 1η στήλη index (αν είναι ημερομηνία)
-date_col = st.sidebar.selectbox("Στήλη ημερομηνίας/περιόδου", all_cols, index=0)
 
-# Αριθμητικές στήλες για το γράφημα
-numeric_cols = [c for c in all_cols if c != date_col and pd.api.types.is_numeric_dtype(df[c])]
 
-if not numeric_cols:
-    st.warning("Δεν βρέθηκαν αριθμητικές στήλες για γράφημα.")
-else:
-    selected_metrics = st.sidebar.multiselect(
-        "Μεγέθη προς απεικόνιση",
-        numeric_cols,
-        default=numeric_cols[:2]  # προεπιλογή: τα 2 πρώτα
-    )
-
-    # ============ Πίνακας ============
-    st.subheader("📋 Πίνακας δεδομένων")
-    st.dataframe(df, width="stretch", hide_index=True)
-
-    # ============ Line Chart ============
-    if selected_metrics:
-        st.subheader("📈 Εξέλιξη μεγεθών")
-
-        # Φτιάχνουμε DataFrame με index τη στήλη ημερομηνίας
-        chart_df = df.set_index(date_col)[selected_metrics]
-
-        st.line_chart(chart_df, height=400)
-
-        # ============ Bar Chart (προαιρετικό) ============
-        st.subheader("📊 Σύγκριση μεγεθών")
-        st.bar_chart(chart_df, height=400)
-        st.line_chart(chart_df, height=400)        # γραμμές
-        st.area_chart(chart_df, height=400)        # περιοχή (γεμάτο κάτω από τη γραμμή)
-        st.scatter_chart(chart_df, height=400)
-        st.altair_chart(chart_df, height=400)
+        
+        st.sidebar.header("⚙️ Ρυθμίσεις γραφήματος")
+        
+        # Υποθέτουμε ότι η 1η στήλη είναι ημερομηνία/περίοδος και οι υπόλοιπες αριθμητικές
+        all_cols = df.columns.tolist()
+        
+        # Προσπάθησε να κάνεις την 1η στήλη index (αν είναι ημερομηνία)
+        date_col = st.sidebar.selectbox("Στήλη ημερομηνίας/περιόδου", all_cols, index=0)
+        
+        # Αριθμητικές στήλες για το γράφημα
+        numeric_cols = [c for c in all_cols if c != date_col and pd.api.types.is_numeric_dtype(df[c])]
+        
+        if not numeric_cols:
+            st.warning("Δεν βρέθηκαν αριθμητικές στήλες για γράφημα.")
+        else:
+            selected_metrics = st.sidebar.multiselect(
+                "Μεγέθη προς απεικόνιση",
+                numeric_cols,
+                default=numeric_cols[:2]  # προεπιλογή: τα 2 πρώτα
+            )
+        
+            # ============ Πίνακας ============
+            st.subheader("📋 Πίνακας δεδομένων")
+            st.dataframe(df, width="stretch", hide_index=True)
+        
+            # ============ Line Chart ============
+            if selected_metrics:
+                st.subheader("📈 Εξέλιξη μεγεθών")
+        
+                # Φτιάχνουμε DataFrame με index τη στήλη ημερομηνίας
+                chart_df = df.set_index(date_col)[selected_metrics]
+        
+                st.line_chart(chart_df, height=400)
+        
+                # ============ Bar Chart (προαιρετικό) ============
+                st.subheader("📊 Σύγκριση μεγεθών")
+                st.bar_chart(chart_df, height=400)
+                st.line_chart(chart_df, height=400)        # γραμμές
+                st.area_chart(chart_df, height=400)        # περιοχή (γεμάτο κάτω από τη γραμμή)
+                st.scatter_chart(chart_df, height=400)
+               
+                st.altair_chart(simple_line_chart(chart_df, date_col, metric_left), use_container_width=True)
 
