@@ -421,3 +421,67 @@ with tab5:
         }
     
     """)
+
+    
+    st.title("Δημιουργία Διαγράμματος από Ακμές")
+    
+    # Προεπιλεγμένες ακμές (μπορείς να τις αλλάξεις)
+    default_edges = """run -> intr
+    intr -> runbl
+    runbl -> run
+    run -> kernel
+    kernel -> zombie
+    kernel -> sleep
+    kernel -> runmem
+    sleep -> swap
+    swap -> runswap
+    runswap -> new
+    runswap -> runmem
+    new -> runmem
+    sleep -> runmem"""
+    
+    # Text area για τις ακμές
+    edges_text = st.text_area(
+        "Γράψε τις ακμές (μία ανά γραμμή, μορφή: A -> B):",
+        value=default_edges,
+        height=300,
+        key="edges_input"
+    )
+    
+    # Κουμπί για δημιουργία
+    if st.button("Δημιούργησε Διάγραμμα"):
+        # Δημιουργία graphviz object
+        graph = graphviz.Digraph()
+        graph.attr(rankdir="LR")  # Προαιρετικό: κατεύθυνση αριστερά-δεξιά
+    
+        # Ανάλυση γραμμών
+        for line in edges_text.strip().split("\n"):
+            line = line.strip()
+            if not line:
+                continue
+    
+            # Υποστήριξη διαχωριστικών: ->, →, -, >
+            if "->" in line:
+                parts = line.split("->")
+            elif "→" in line:
+                parts = line.split("→")
+            else:
+                st.warning(f"Παραβλέφθηκε γραμμή (δεν βρέθηκε '->'): {line}")
+                continue
+    
+            if len(parts) == 2:
+                source = parts[0].strip()
+                target = parts[1].strip()
+                if source and target:
+                    graph.edge(source, target)
+                else:
+                    st.warning(f"Παραβλέφθηκε γραμμή (κενό όνομα): {line}")
+            else:
+                st.warning(f"Παραβλέφθηκε γραμμή (πολλά '->'): {line}")
+    
+        # Εμφάνιση
+        st.graphviz_chart(graph)
+    
+        # Προαιρετικά: εμφάνιση του κώδικα DOT
+        with st.expander("Κώδικας DOT"):
+            st.code(graph.source, language="dot")
