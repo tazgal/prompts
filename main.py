@@ -66,18 +66,15 @@ with col1:
 
 with col2: 
     st.header("Αρχικό κείμενο")
-    st.caption(f"Αριθμός λέξεων: {word_count_arxiko}")
-    # Αντικατάσταση του text_input με text_area, ορίζοντας ρητά το ύψος
     text_arxiko = st.text_area("Αρχικό κείμενο", height=600, key="arxiko_keimeno")
     word_count_arxiko = len(text_arxiko.split()) if text_arxiko else 0
-    
+    st.caption(f"Αριθμός λέξεων: {word_count_arxiko}")
 
 
 
     
 with col3: 
-    st.header("Επεξεργασμένο κείμενο")  # Αφαίρεση του height
-    st.caption(f"Αριθμός λέξεων: {word_count_teliko}")
+    st.header("Επεξεργασμένο κείμενο") 
     text_teliko = st.text_area("Τελικό κείμενο", height=600, key="teliko_keimeno")
     word_count_teliko = len(text_teliko.split()) if text_teliko else 0
-    
+    st.caption(f"Αριθμός λέξεων: {word_count_teliko}")
