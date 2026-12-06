@@ -64,12 +64,11 @@ with col1:
         
 
 
-
 with col2: 
     st.header("Αρχικό κείμενο")
-    st.text_input("Αρχικό κείμενο",height=600)
-    st.text("test")
+    # Αντικατάσταση του text_input με text_area, ορίζοντας ρητά το ύψος
+    text_arxiko = st.text_area("Αρχικό κείμενο", height=600, key="arxiko_keimeno")
     
 with col3: 
-    st.header("Επεξεργασμένο κείμενο",height=600)
-    st.text_input("Τελικό κείμενο")
+    st.header("Επεξεργασμένο κείμενο")  # Αφαίρεση του height
+    text_teliko = st.text_area("Τελικό κείμενο", height=600, key="teliko_keimeno")
