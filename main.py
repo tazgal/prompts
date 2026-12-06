@@ -4,10 +4,18 @@ import pandas as pd
 import numpy as np
 import re
 import altair as alt
+import spacy
 from collections import Counter
 from nltk.text import Text
 from nltk.tokenize import word_tokenize
 from sklearn.feature_extraction.text import CountVectorizer
+
+# NLTK data (αν δεν υπάρχει)
+import nltk
+try:
+    nltk.data.find("tokenizers/punkt")
+except LookupError:
+    nltk.download("punkt")
 
 st.set_page_config(layout="wide")
 
@@ -22,70 +30,64 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-
-
 # --- Φόρτωση μοντέλου spaCy (μία φορά) ---
 @st.cache_resource
 def load_spacy_model():
-    # Χρησιμοποίησε το μεσαίο μοντέλο για καλύτερα αποτελέσματα.
-    # Αν δεν το έχεις: python -m spacy download el_core_news_md (για ελληνικά) ή en_core_web_md (για αγγλικά)
     try:
-        return spacy.load("el_core_news_md") # ή "en_core_web_md"
+        return spacy.load("el_core_news_md")
     except OSError:
-        st.error("Λείπει το μοντέλο spaCy. Τρέξε: python -m spacy download el_core_news_md")
         return None
 
+
 nlp = load_spacy_model()
+if nlp is None:
+    st.warning("⚠️ Λείπει το μοντέλο spaCy. Τρέξε: `python -m spacy download el_core_news_md`")
+
 
 # --- Βοηθητικές Συναρτήσεις ---
-
 def get_sentences(text):
-    """Επιστρέφει λίστα προτάσεων (απλός διαχωρισμός)."""
-    return [s.strip() for s in re.split(r'[.!?]+', text) if s.strip()]
+    return [s.strip() for s in re.split(r"[.!?]+", text) if s.strip()]
+
 
 def analyze_entities(text):
-    """Επιστρέφει πρόσωπα, οργανισμούς, ημερομηνίες."""
-    if not nlp: return {}
+    if not nlp:
+        return {}
     doc = nlp(text)
     entities = {"PERSON": [], "ORG": [], "DATE": [], "GPE": []}
     for ent in doc.ents:
         if ent.label_ in entities:
             entities[ent.label_].append(ent.text)
-    # Αφαίρεση διπλότυπων
     return {k: list(set(v)) for k, v in entities.items() if v}
 
+
 def analyze_similarity(text1, text2):
-    """Υπολογισμός ομοιότητας με spaCy vectors."""
-    if not nlp: return None
-    doc1 = nlp(text1)
-    doc2 = nlp(text2)
-    return doc1.similarity(doc2)
+    if not nlp:
+        return None
+    return nlp(text1).similarity(nlp(text2))
+
 
 def get_concordance(text, word, width=80):
-    """Συμφραστική ανάλυση με NLTK."""
     tokens = word_tokenize(text)
     text_obj = Text(tokens)
-    # Το NLTK concordance τυπώνει απευθείας, οπότε το μαζεύουμε σε λίστα
     import io
     from contextlib import redirect_stdout
     f = io.StringIO()
     with redirect_stdout(f):
-        text_obj.concordance(word, width=width, lines=10) # 10 γραμμές
+        text_obj.concordance(word, width=width, lines=10)
     return f.getvalue()
 
+
 def get_ngrams(text, n=2, top_k=10):
-    """Εξαγωγή n-grams με CountVectorizer."""
-    # Καθαρισμός απλός
-    clean_text = re.sub(r'[^\w\s]', '', text.lower())
+    clean_text = re.sub(r"[^\w\s]", "", text.lower())
     vectorizer = CountVectorizer(ngram_range=(n, n)).fit([clean_text])
     bag_of_words = vectorizer.transform([clean_text])
     sum_words = bag_of_words.sum(axis=0)
-    words_freq = [(word, sum_words[0, idx]) for word, idx in vectorizer.vocabulary_.items()]
+    words_freq = [(w, sum_words[0, idx]) for w, idx in vectorizer.vocabulary_.items()]
     words_freq = sorted(words_freq, key=lambda x: x[1], reverse=True)
     return words_freq[:top_k]
 
+
 def text_statistics(text):
-    """Βασικά στατιστικά."""
     words = text.split()
     sentences = get_sentences(text)
     return {
@@ -93,11 +95,12 @@ def text_statistics(text):
         "Μοναδικές λέξεις": len(set(w.lower() for w in words)),
         "Προτάσεις": len(sentences),
         "Χαρακτήρες": len(text),
-        "Μέσος όρος λέξεων/πρόταση": round(len(words)/len(sentences), 2) if sentences else 0
+        "Μέσος όρος λέξεων/πρόταση": round(len(words) / len(sentences), 2) if sentences else 0,
     }
 
 
 # ============ Συνάρτηση φόρτωσης ============
+@st.cache_data(ttl=60)
 def load_public_sheet(url: str) -> pd.DataFrame:
     match = re.search(r"/spreadsheets/d/([a-zA-Z0-9-_]+)", url)
     if not match:
@@ -106,36 +109,41 @@ def load_public_sheet(url: str) -> pd.DataFrame:
     gid_match = re.search(r"[#&]gid=([0-9]+)", url)
     gid = gid_match.group(1) if gid_match else "0"
     csv_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={gid}"
-    return pd.read_csv(csv_url)
+    df = pd.read_csv(csv_url)
+    # Καθαρισμός αριθμητικών
+    for col in df.columns:
+        if df[col].dtype == "object":
+            cleaned = df[col].astype(str).str.replace("%", "", regex=False).str.replace(",", ".", regex=False)
+            converted = pd.to_numeric(cleaned, errors="coerce")
+            if converted.notna().sum() > len(df) * 0.5:
+                df[col] = converted
+    return df
 
 
 # ============ Helper για Altair ============
 def simple_line_chart(df, date_col, y_col, height=400):
-    chart = alt.Chart(df.reset_index()).mark_line(point=True).encode(
+    return alt.Chart(df.reset_index()).mark_line(point=True).encode(
         x=alt.X(date_col, title=date_col),
         y=alt.Y(f"{y_col}:Q", title=y_col),
-        tooltip=[date_col, y_col]
+        tooltip=[date_col, y_col],
     ).properties(height=height)
-    return chart
 
 
 def multi_line_chart(df, date_col, metrics, height=400):
-    # Melt σε long format
     melted = df.reset_index().melt(
-        id_vars=date_col,
-        value_vars=metrics,
-        var_name="Μέγεθος",
-        value_name="Τιμή"
+        id_vars=date_col, value_vars=metrics, var_name="Μέγεθος", value_name="Τιμή"
     )
-    chart = alt.Chart(melted).mark_line(point=True).encode(
+    return alt.Chart(melted).mark_line(point=True).encode(
         x=alt.X(f"{date_col}:N", title=date_col),
         y=alt.Y("Τιμή:Q", title="Τιμή"),
         color=alt.Color("Μέγεθος:N", title="Μέγεθος"),
-        tooltip=[date_col, "Μέγεθος", "Τιμή"]
+        tooltip=[date_col, "Μέγεθος", "Τιμή"],
     ).properties(height=height)
-    return chart
 
+
+# ==================== TABS ====================
 tab1, tab2, tab3, tab4 = st.tabs(["prompts", "other apps", "NLP", "economy"])
+
 
 # ==================== TAB 1 ====================
 with tab1:
@@ -196,12 +204,10 @@ with tab2:
 # ==================== TAB 3 ====================
 with tab3:
     st.header("📝 Ανάλυση Κειμένου")
-    
-    # Input κειμένου
+
     text_input = st.text_area("Εισάγετε το κείμενο προς ανάλυση:", height=300, key="main_text_input")
-    
+
     if text_input:
-        # Υπο-tabs για κάθε λειτουργία
         sub_tab1, sub_tab2, sub_tab3, sub_tab4, sub_tab5, sub_tab6, sub_tab7 = st.tabs([
             "🔍 Επισήμανση & Οντότητες",
             "📊 Στατιστικά",
@@ -209,9 +215,9 @@ with tab3:
             "📈 N-grams",
             "📖 Concordance",
             "⚖️ Ομοιότητα",
-            "📅 Ημερομηνίες"
+            "📅 Ημερομηνίες",
         ])
-    
+
         with sub_tab1:
             st.subheader("Επισήμανση Οντοτήτων (NER)")
             entities = analyze_entities(text_input)
@@ -221,20 +227,20 @@ with tab3:
                         st.write(f"**{label}:** {', '.join(ents)}")
             else:
                 st.info("Δεν βρέθηκαν οντότητες.")
-    
+
             st.subheader("Εξαγωγή Προσώπων & Οργανισμών")
             if entities.get("PERSON"):
                 st.write("👤 **Πρόσωπα:**", ", ".join(entities["PERSON"]))
             if entities.get("ORG"):
                 st.write("🏢 **Οργανισμοί:**", ", ".join(entities["ORG"]))
-    
+
         with sub_tab2:
             st.subheader("Στατιστικά Κειμένου")
             stats = text_statistics(text_input)
             cols = st.columns(2)
             for i, (k, v) in enumerate(stats.items()):
                 cols[i % 2].metric(k, v)
-    
+
         with sub_tab3:
             st.subheader("Αναζήτηση Λέξης/Φράσης")
             search_term = st.text_input("Λέξη ή φράση:", key="search_term")
@@ -243,11 +249,11 @@ with tab3:
                 matches = [s for s in sentences if search_term.lower() in s.lower()]
                 if matches:
                     st.write(f"Βρέθηκαν {len(matches)} προτάσεις:")
-                    for m in matches[:20]: # Όριο 20
+                    for m in matches[:20]:
                         st.write(f"- {m}")
                 else:
                     st.info("Δεν βρέθηκαν προτάσεις.")
-    
+
         with sub_tab4:
             st.subheader("Ανάλυση N-grams")
             col_n, col_k = st.columns(2)
@@ -259,14 +265,14 @@ with tab3:
                 st.dataframe(df_ngrams, use_container_width=True)
             else:
                 st.info("Δεν βρέθηκαν n-grams.")
-    
+
         with sub_tab5:
             st.subheader("Συμφραστική Ανάλυση (Concordance)")
             word_for_conc = st.text_input("Λέξη για concordance:", key="conc_word")
             if word_for_conc:
                 conc_result = get_concordance(text_input, word_for_conc)
                 st.text(conc_result)
-    
+
         with sub_tab6:
             st.subheader("Ομοιότητα Κειμένων")
             text_a = st.text_area("Κείμενο Α:", height=150, key="sim_a")
@@ -280,10 +286,9 @@ with tab3:
                         st.warning("Το μοντέλο spaCy δεν φορτώθηκε.")
                 else:
                     st.warning("Συμπλήρωσε και τα δύο κείμενα.")
-    
+
         with sub_tab7:
             st.subheader("Εντοπισμός Ημερομηνιών")
-            # Χρησιμοποιούμε ξανά το NER για ημερομηνίες
             entities_dates = analyze_entities(text_input)
             if entities_dates.get("DATE"):
                 st.write("📅 **Ημερομηνίες που βρέθηκαν:**")
@@ -291,6 +296,7 @@ with tab3:
                     st.write(f"- {d}")
             else:
                 st.info("Δεν βρέθηκαν ημερομηνίες.")
+
 
 # ==================== TAB 4 ====================
 with tab4:
@@ -302,57 +308,55 @@ with tab4:
         df = load_public_sheet(SHEET_URL)
     except Exception as e:
         st.error(f"Σφάλμα ανάγνωσης: {e}")
-        st.stop()
+        df = None
 
-    # ============ Sidebar ρυθμίσεις ============
-    st.sidebar.header("⚙️ Ρυθμίσεις γραφήματος")
+    if df is not None:
+        # Ρυθμίσεις μέσα στο tab (όχι sidebar)
+        all_cols = df.columns.tolist()
 
-    all_cols = df.columns.tolist()
-    date_col = st.sidebar.selectbox("Στήλη ημερομηνίας/περιόδου", all_cols, index=0)
+        col_sel1, col_sel2 = st.columns(2)
+        with col_sel1:
+            date_col = st.selectbox("Στήλη ημερομηνίας/περιόδου", all_cols, index=0, key="date_col_econ")
 
-    numeric_cols = [
-        c for c in all_cols
-        if c != date_col and pd.api.types.is_numeric_dtype(df[c])
-    ]
+        numeric_cols = [
+            c for c in all_cols
+            if c != date_col and pd.api.types.is_numeric_dtype(df[c])
+        ]
 
-    if not numeric_cols:
-        st.warning("Δεν βρέθηκαν αριθμητικές στήλες για γράφημα.")
-        st.stop()
+        with col_sel2:
+            selected_metrics = st.multiselect(
+                "Μεγέθη προς απεικόνιση",
+                numeric_cols,
+                default=numeric_cols[:2] if numeric_cols else [],
+                key="metrics_econ",
+            )
 
-    selected_metrics = st.sidebar.multiselect(
-        "Μεγέθη προς απεικόνιση",
-        numeric_cols,
-        default=numeric_cols[:2]
-    )
+        if not numeric_cols:
+            st.warning("Δεν βρέθηκαν αριθμητικές στήλες για γράφημα.")
+        else:
+            st.subheader("📋 Πίνακας δεδομένων")
+            st.dataframe(df, width="stretch", hide_index=True)
 
-    # ============ Πίνακας ============
-    st.subheader("📋 Πίνακας δεδομένων")
-    st.dataframe(df, width="stretch", hide_index=True)
+            if selected_metrics:
+                chart_df = df.set_index(date_col)[selected_metrics]
 
-    # ============ Γραφήματα ============
-    if selected_metrics:
-        chart_df = df.set_index(date_col)[selected_metrics]
+                col_left, col_right = st.columns([1, 1], gap="medium")
+                with col_left:
+                    st.subheader("📈 Line chart")
+                    st.line_chart(chart_df, height=400)
+                with col_right:
+                    st.subheader("📉 Area chart")
+                    st.area_chart(chart_df, height=400)
 
-        # Δύο γραφήματα δίπλα-δίπλα
-        col_left, col_right = st.columns([1, 1], gap="medium")
+                st.subheader("📊 Bar chart")
+                st.bar_chart(chart_df, height=400)
 
-        with col_left:
-            st.subheader("📈 Line chart")
-            st.line_chart(chart_df, height=400)
-
-        with col_right:
-            st.subheader("📉 Area chart")
-            st.area_chart(chart_df, height=400)
-
-        st.bar_chart(chart_df,height=400)
-        
-        # Altair (προαιρετικό) — με τον πρώτο δείκτη
-        st.subheader("📊 Altair (διαδραστικό)")
-        st.altair_chart(
-            simple_line_chart(chart_df, date_col, selected_metrics[0]),
-            use_container_width=True
-        )
-        st.altair_chart(
-            multi_line_chart(chart_df, date_col, selected_metrics),
-            use_container_width=True
-        )
+                st.subheader("📊 Altair (διαδραστικό)")
+                st.altair_chart(
+                    simple_line_chart(chart_df, date_col, selected_metrics[0]),
+                    use_container_width=True,
+                )
+                st.altair_chart(
+                    multi_line_chart(chart_df, date_col, selected_metrics),
+                    use_container_width=True,
+                )
