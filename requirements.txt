@@ -1,3 +1,6 @@
 streamlit
 st_copy_button
-
+pandas
+spacy
+nltk
+scikit-learn
