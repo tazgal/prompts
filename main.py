@@ -9,6 +9,7 @@ from collections import Counter
 from nltk.text import Text
 from nltk.tokenize import word_tokenize
 from sklearn.feature_extraction.text import CountVectorizer
+import graphviz
 
 # NLTK data (αν δεν υπάρχει)
 import nltk
@@ -142,7 +143,7 @@ def multi_line_chart(df, date_col, metrics, height=400):
 
 
 # ==================== TABS ====================
-tab1, tab2, tab3, tab4 = st.tabs(["prompts", "other apps", "NLP", "economy"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["prompts", "other apps", "NLP", "economy", "test"])
 
 
 # ==================== TAB 1 ====================
@@ -389,3 +390,22 @@ with tab4:
                     multi_line_chart(chart_df, date_col, selected_metrics),
                     use_container_width=True,
                 )
+
+with tab5: 
+    # Create a graphlib graph object
+    graph = graphviz.Digraph()
+    graph.edge("run", "intr")
+    graph.edge("intr", "runbl")
+    graph.edge("runbl", "run")
+    graph.edge("run", "kernel")
+    graph.edge("kernel", "zombie")
+    graph.edge("kernel", "sleep")
+    graph.edge("kernel", "runmem")
+    graph.edge("sleep", "swap")
+    graph.edge("swap", "runswap")
+    graph.edge("runswap", "new")
+    graph.edge("runswap", "runmem")
+    graph.edge("new", "runmem")
+    graph.edge("sleep", "runmem")
+    
+    st.graphviz_chart(graph, alt="Flow chart of process states")
