@@ -130,12 +130,12 @@ with tab3:
 
 
         def simple_line_chart(df, date_col, y_col, height=400):
-        chart = alt.Chart(df.reset_index()).mark_line(point=True).encode(
-            x=alt.X(date_col, title=date_col),
-            y=alt.Y(f"{y_col}:Q", title=y_col),
-            tooltip=[date_col, y_col]
-        ).properties(height=height)
-        return chart
+            chart = alt.Chart(df.reset_index()).mark_line(point=True).encode(
+                x=alt.X(date_col, title=date_col),
+                y=alt.Y(f"{y_col}:Q", title=y_col),
+                tooltip=[date_col, y_col]
+            ).properties(height=height)
+            return chart
 
 
 
