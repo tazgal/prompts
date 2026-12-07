@@ -154,7 +154,7 @@ def multi_line_chart(df, date_col, metrics, height=400):
 
 
 # ==================== TABS ====================
-tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs(["prompts", NLP", "other apps", "economy", "graph", "map","bousoulas"])
+tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs(["prompts", "NLP", "other apps", "economy", "graph", "map","bousoulas"])
 
 
 # ==================== TAB 1 ====================
