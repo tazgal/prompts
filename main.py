@@ -241,6 +241,8 @@ with tab3:
     st.link_button("Μπούσουλας", "https://bousoulas.streamlit.app/")
 
 
+    st.iframe("https://www.rizospastis.gr")
+
 # ==================== TAB 2 ====================
 with tab2:
     st.header("📝 Ανάλυση Κειμένου")
