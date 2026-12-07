@@ -235,14 +235,14 @@ with tab1:
         st.caption(f"Αριθμός λέξεων: {word_count_teliko}")
 
 
-# ==================== TAB 2 ====================
-with tab2:
+# ==================== TAB 3 ====================
+with tab3:
     st.link_button("Διάβασμα Νέων", "https://readpnews.streamlit.app/")
     st.link_button("Μπούσουλας", "https://bousoulas.streamlit.app/")
 
 
-# ==================== TAB 3 ====================
-with tab3:
+# ==================== TAB 2 ====================
+with tab2:
     st.header("📝 Ανάλυση Κειμένου")
 
     text_input = st.text_area("Εισάγετε το κείμενο προς ανάλυση:", height=300, key="main_text_input")
