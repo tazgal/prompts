@@ -241,7 +241,8 @@ with tab3:
     st.link_button("Μπούσουλας", "https://bousoulas.streamlit.app/")
 
 
-    st.iframe("https://www.rizospastis.gr")
+    st.iframe("https://www.rizospastis.gr",height=600)
+    st.iframe("https://sep.gr/?r3d=rizospastis-tefchos-imeras#1",height=600)
 
 # ==================== TAB 2 ====================
 with tab2:
