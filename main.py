@@ -499,14 +499,23 @@ with tab6:
     if "last_clicked" not in st.session_state:
         st.session_state.last_clicked = None
 
+    # Αποθήκευση θέσης/zoom του χάρτη
+    if "map_center" not in st.session_state:
+        st.session_state.map_center = [37.98, 23.72]
 
-    # --- Δημιουργία χάρτη ---
-    m = folium.Map(location=[37.98, 23.72], zoom_start=12)
+    if "map_zoom" not in st.session_state:
+        st.session_state.map_zoom = 12
+
+    # --- Δημιουργία χάρτη με την αποθηκευμένη θέση ---
+    m = folium.Map(
+        location=st.session_state.map_center,
+        zoom_start=st.session_state.map_zoom
+    )
 
     MeasureControl(
-    position='bottomleft',
-    primary_length_unit='kilometers',
-    secondary_length_unit='meters'
+        position='bottomleft',
+        primary_length_unit='kilometers',
+        secondary_length_unit='meters'
     ).add_to(m)
 
     # Προσθήκη ήδη αποθηκευμένων markers
@@ -518,8 +527,18 @@ with tab6:
             icon=folium.Icon(color="blue", icon="info-sign")
         ).add_to(m)
 
-    # --- Εμφάνιση χάρτη και λήψη δεδομένων ---
-    map_data = st_folium(m, width=1000, height=500, key="map")
+    # --- Εμφάνιση χάρτη ---
+    map_data = st_folium(m, use_container_width=True, height=500, key="map")
+
+    # --- Ενημέρωση θέσης/zoom από τον χρήστη ---
+    if map_data.get("center"):
+        st.session_state.map_center = [
+            map_data["center"]["lat"],
+            map_data["center"]["lng"]
+        ]
+
+    if map_data.get("zoom"):
+        st.session_state.map_zoom = map_data["zoom"]
 
     # --- Έλεγχος για νέο κλικ ---
     if map_data.get("last_clicked"):
@@ -553,7 +572,6 @@ with tab6:
         df_markers = pd.DataFrame(st.session_state.markers)
         st.dataframe(df_markers, use_container_width=True)
 
-        # --- Εξαγωγή ως CSV ---
         csv = df_markers.to_csv(index=False).encode("utf-8")
         st.download_button(
             label="📥 Λήψη πίνακα (CSV)",
@@ -562,7 +580,6 @@ with tab6:
             mime="text/csv",
         )
 
-        # --- Κουμπί καθαρισμού ---
         if st.button("🗑️ Καθαρισμός όλων"):
             st.session_state.markers = []
             st.session_state.last_clicked = None
