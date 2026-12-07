@@ -413,15 +413,7 @@ with tab5:
 intr -> runbl
 runbl -> run
 run -> kernel
-kernel -> zombie
-kernel -> sleep
-kernel -> runmem
-sleep -> swap
-swap -> runswap
-runswap -> new
-runswap -> runmem
-new -> runmem
-sleep -> runmem"""
+"""
 
     edges_text = st.text_area(
         "Γράψε τις ακμές (μία ανά γραμμή, μορφή: A -> B):",
