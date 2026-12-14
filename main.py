@@ -238,6 +238,7 @@ with tab1:
 # ==================== TAB 3 ====================
 with tab3:
     st.link_button("Διάβασμα Νέων", "https://readpnews.streamlit.app/")
+    st.link_button("Στοιχεία Eurostat", "https://eurostatdata.streamlit.app/")
     st.link_button("Μπούσουλας", "https://bousoulas.streamlit.app/")
 
     st.link_button("Ξεφύλλισε τον Ρ","https://sep.gr/?r3d=rizospastis-tefchos-imeras#1")
