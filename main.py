@@ -220,7 +220,7 @@ with tab1:
         st.link_button("ChatGPT", "https://chatgpt.com")
         st.link_button("Mistral", "https://chat-box.ai/app/el")
         st.link_button("Claude", "https://claude.ai/new")
-        st.link_button("Claude", "https://arena.ai/chat")
+        st.link_button("Arena", "https://arena.ai/chat")
 
     with col2:
        
