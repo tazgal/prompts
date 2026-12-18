@@ -351,7 +351,7 @@ option_links = st.selectbox(
     
 
 if option_links == "Πρακτικά βουλής":
-    st.link_button("Άνοιγμα σελίδας", "https://www.hellenicparliament.gr/koinovouleftikes-epitropes/synedriaseis")
+    st.page_link("https://www.hellenicparliament.gr/koinovouleftikes-epitropes/synedriaseis")
 
 
 # ==================== TAB 5 ====================
