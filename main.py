@@ -343,18 +343,18 @@ with tab4:
     st.link_button("Στοιχεία Eurostat", "https://eurostatdata.streamlit.app/")
     st.link_button("Μπούσουλας", "https://bousoulas.streamlit.app/")
 
-option_links = st.selectbox(
-    "My links",
-    ("Πρακτικά επιτροπών","Πρακτικά Ολομέλειας"),
-    index = None,
-    placeholder = "Επιλογή ιστοσελίδας")
+    option_links = st.selectbox(
+        "My links",
+        ("Πρακτικά επιτροπών","Πρακτικά Ολομέλειας"),
+        index = None,
+        placeholder = "Επιλογή ιστοσελίδας")
+        
     
-
-if option_links == "Πρακτικά επιτροπών":
-    st.link_button("Επιτροπές", "https://www.hellenicparliament.gr/koinovouleftikes-epitropes/synedriaseis")
-
-elif option_links == "Πρακτικά Ολομέλειας":
-    st.link_button("Ολομέλεια", "https://www.hellenicparliament.gr/Praktika/Synedriaseis-Olomeleias")
+    if option_links == "Πρακτικά επιτροπών":
+        st.link_button("Επιτροπές", "https://www.hellenicparliament.gr/koinovouleftikes-epitropes/synedriaseis")
+    
+    elif option_links == "Πρακτικά Ολομέλειας":
+        st.link_button("Ολομέλεια", "https://www.hellenicparliament.gr/Praktika/Synedriaseis-Olomeleias")
 
 # ==================== TAB 5 ====================
 with tab5:
