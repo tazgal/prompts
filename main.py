@@ -347,10 +347,10 @@ option_links = st.selectbox(
     "My links",
     ("Πρακτικά βουλής","κάτι άλλο"),
     index = None,
-    placeholder = "Επιλογή ιστοσελίδας"),
-)
+    placeholder = "Επιλογή ιστοσελίδας")
+    
 
-if option = "Πρακτικά βουλής":
+if option == "Πρακτικά βουλής":
     st.link_button("Άνοιγμα σελίδας", "https://www.hellenicparliament.gr/koinovouleftikes-epitropes/synedriaseis")
 
 
