@@ -154,7 +154,7 @@ def multi_line_chart(df, date_col, metrics, height=400):
 
 
 # ==================== TABS ====================
-tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs(["prompts", "NLP", "other apps", "economy", "graph", "map","bousoulas"])
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs(["prompts", "NLP", "Rizospastis", "my apps", "economy", "graph", "map","bousoulas"])
 
 
 # ==================== TAB 1 ====================
@@ -235,16 +235,6 @@ with tab1:
         word_count_teliko = len(text_teliko.split()) if text_teliko else 0
         st.caption(f"Αριθμός λέξεων: {word_count_teliko}")
 
-
-# ==================== TAB 3 ====================
-with tab3:
-    st.link_button("Διάβασμα Νέων", "https://readpnews.streamlit.app/")
-    st.link_button("Στοιχεία Eurostat", "https://eurostatdata.streamlit.app/")
-    st.link_button("Μπούσουλας", "https://bousoulas.streamlit.app/")
-
-    st.link_button("Ξεφύλλισε τον Ρ","https://sep.gr/?r3d=rizospastis-tefchos-imeras#1")
-    st.iframe("https://www.rizospastis.gr",height=600)
-   
 
 # ==================== TAB 2 ====================
 with tab2:
@@ -342,9 +332,22 @@ with tab2:
             else:
                 st.info("Δεν βρέθηκαν ημερομηνίες.")
 
+# ==================== TAB 3 ====================
+with tab3:
+    st.link_button("Ξεφύλλισε τον Ρ","https://sep.gr/?r3d=rizospastis-tefchos-imeras#1")
+    st.iframe("https://www.rizospastis.gr",height=600)
 
 # ==================== TAB 4 ====================
 with tab4:
+    st.link_button("Διάβασμα Νέων", "https://readpnews.streamlit.app/")
+    st.link_button("Στοιχεία Eurostat", "https://eurostatdata.streamlit.app/")
+    st.link_button("Μπούσουλας", "https://bousoulas.streamlit.app/")
+
+
+
+
+# ==================== TAB 5 ====================
+with tab5:
     st.title("📊 Οικονομικά στοιχεία")
 
     SHEET_URL = "https://docs.google.com/spreadsheets/d/1mjZCY7v6w1-e_NYN1w8v9F-AZqAXUBiY9I3yNPFfqWI/edit?usp=sharing"
@@ -407,8 +410,8 @@ with tab4:
                 )
 
 
-# ==================== TAB 5 ====================
-with tab5:
+# ==================== TAB 6 ====================
+with tab6:
     st.title("Δημιουργία Διαγράμματος από Ακμές")
 
     default_edges = """run -> intr
@@ -484,8 +487,8 @@ run -> kernel
         st.code(graph.source, language="dot")
 
 
-# ==================== TAB 6 ====================
-with tab6:
+# ==================== TAB 7 ====================
+with tab7:
     # --- Αρχικοποίηση session state ---
     if "markers" not in st.session_state:
         st.session_state.markers = []
@@ -564,9 +567,9 @@ with tab6:
 
         st.caption("Για εξαγωγή εικόνας, δες τις οδηγίες στο τέλος.")
 
-#####
+# ==================== TAB 8 ====================
 
-with tab7:
+with tab8:
     # με 8 στήλες
 
 
