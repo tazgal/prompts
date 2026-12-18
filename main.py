@@ -343,7 +343,15 @@ with tab4:
     st.link_button("Στοιχεία Eurostat", "https://eurostatdata.streamlit.app/")
     st.link_button("Μπούσουλας", "https://bousoulas.streamlit.app/")
 
+option_links = st.selectbox(
+    "My links",
+    ("Πρακτικά βουλής","κάτι άλλο"),
+    index = None,
+    placeholder = "Επιλογή ιστοσελίδας"),
+)
 
+if option = "Πρακτικά βουλής":
+    st.link_button("Άνοιγμα σελίδας", "https://www.hellenicparliament.gr/koinovouleftikes-epitropes/synedriaseis")
 
 
 # ==================== TAB 5 ====================
