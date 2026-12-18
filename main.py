@@ -345,15 +345,16 @@ with tab4:
 
 option_links = st.selectbox(
     "My links",
-    ("Πρακτικά βουλής","κάτι άλλο"),
+    ("Πρακτικά επιτροπών","Πρακτικά Ολομέλειας"),
     index = None,
     placeholder = "Επιλογή ιστοσελίδας")
     
 
-if option_links == "Πρακτικά βουλής":
-    st.page_link("https://www.hellenicparliament.gr/koinovouleftikes-epitropes/synedriaseis", 
-                 label = "Πρακτικά βουλής")
+if option_links == "Πρακτικά επιτροπών":
+    st.link_button("Επιτροπές", "https://www.hellenicparliament.gr/koinovouleftikes-epitropes/synedriaseis")
 
+elif option_links == "Πρακτικά Ολομέλειας":
+    st.link_button("Ολομέλεια", "https://www.hellenicparliament.gr/Praktika/Synedriaseis-Olomeleias")
 
 # ==================== TAB 5 ====================
 with tab5:
